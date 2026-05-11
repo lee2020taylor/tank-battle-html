@@ -135,7 +135,7 @@ const MAP = [
 let canvas, ctx, gameLoop, keys = {};
 let player, bullets, enemies, particles;
 let score, lives, enemiesRemaining, level, stageEnemiesSpawned;
-let gameRunning = false, gamePaused = false, gameOver = false;
+let gameRunning = false, gamePaused = false, gameOver = false, gameWon = false;
 let spawnTimer = 0;
 let mapTiles = MAP.map(r => [...r]); // mutable copy
 
@@ -298,6 +298,7 @@ function initGame() {
   spawnTimer = 0;
   gameRunning = true;
   gameOver = false;
+  gameWon = false;
   updateUI();
   document.getElementById('overlay').style.display = 'none';
 }
@@ -388,6 +389,7 @@ function respawnPlayer() {
 function endGame(won) {
   gameRunning = false;
   gameOver = true;
+  gameWon = won;
   const overlay = document.getElementById('overlay');
   overlay.style.display = 'flex';
   const h1 = overlay.querySelector('h1');
@@ -423,6 +425,7 @@ function nextLevel() {
   for (const t of [...tanks]) if (!t.isPlayer) tanks.splice(tanks.indexOf(t), 1);
   gameRunning = true;
   gameOver = false;
+  gameWon = false;
   updateUI();
   document.getElementById('overlay').style.display = 'none';
 }
@@ -527,7 +530,8 @@ function update() {
   }
 
   spawnTimer++;
-  if (spawnTimer >= 120 && enemiesRemaining > 0 && stageEnemiesSpawned < 4) {
+  const aliveEnemyCount = tanks.filter(t => !t.isPlayer && t.alive).length;
+  if (spawnTimer >= 120 && enemiesRemaining > 0 && aliveEnemyCount < 4) {
     spawnTimer = 0;
     spawnEnemy();
   }
@@ -603,7 +607,7 @@ canvas.style.height = (H * scale) + 'px';
 document.getElementById('game-container').style.width = (W * scale) + 'px';
 
 document.getElementById('start-btn').addEventListener('click', () => {
-  initGame();
+  if (gameWon) { nextLevel(); } else { initGame(); }
 });
 
 // Show title
